@@ -5,7 +5,7 @@ out = []; seen = set()
 def num(x): return int(str(x).replace(',', '')) if x else None
 def add(brand, name, kind, kg, cup, can, url, date):
     name = re.sub(r'\s+', ' ', html.unescape(name)).strip()
-    if not kg or not (700 <= kg <= 5200): return
+    if not kg or not (550 <= kg <= 5200): return
     if kind == 'dry' and not (150 <= (cup or 0) <= 600): return
     if kind == 'wet':
         if not can: return
@@ -36,6 +36,21 @@ for r in json.load(open('raw/merrick-cat.json')):
     n = re.sub(r'\s*\|.*$', '', r['name']).replace('Purrfect Bistro ', '').strip()
     if 'cup' in v and 'kg' in v: add('Merrick', f'Purrfect Bistro {n}', 'dry', v['kg'], v['cup'], None, r['url'], '')
     elif 'can' in v and 'kg' in v: add('Merrick', f'Purrfect Bistro {n}', 'wet', v['kg'], None, v['can'], r['url'], '')
+import html as _h
+_w=json.load(open('raw/weruva-cat.json'))
+from collections import Counter as _C
+_names=_C()
+for r in _w['records']:
+    _names[re.sub(r'\s*[\u2013-]\s*Weru.*$','',_h.unescape(r['name']))]+=1
+for r in _w['records']:
+    if re.search(r'supplement', r['name'], re.I): continue
+    n=re.sub(r'\s*[\u2013-]\s*Weru.*$','',_h.unescape(r['name']))
+    n=re.sub(r'^Weruva\s+','',n)
+    n=re.sub(r'\s+(Wet|Canned)\b.*$','',n)
+    n=re.sub(r'\s+(Cat Food|Wet Cat Food)$','',n).strip()
+    if re.search(r'pouch', r['name'], re.I): n+=' (pouch)'
+    elif re.search(r'\bcan\b|canned', r['name'], re.I): n+=' (can)'
+    add('Weruva', n, 'wet', r['kcal_kg'], None, r['kcal_can'], r['url'], _w['checked'])
 # drop dry formulas whose implied grams per cup is implausible (70-150 g): likely a page error
 out = [r for r in out if not (r['kind']=='dry' and r['kcal_kg'] and not 70 <= 1000*r['kcal_cup']/r['kcal_kg'] <= 150)]
 for r in out:
