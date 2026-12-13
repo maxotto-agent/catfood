@@ -93,6 +93,6 @@ for b, fs in brands.items():
         urls.append(p)
 
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"<url><loc>{BASE}{u}</loc></url>\n" for u in urls if not u.startswith("formulas/")) + "</urlset>\n")
+    + "".join(f"<url><loc>{BASE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
 print({b: len(f) for b, f in brands.items()}, len(urls))
