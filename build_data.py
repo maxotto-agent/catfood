@@ -55,6 +55,9 @@ _o=json.load(open('raw/openfarm-cat.json'))
 for r in _o['records']:
     n=re.sub(r'\s*(Dry )?(Cat Food|Cat Kibble)\b','',r['name']).strip()
     add('Open Farm', n, 'dry', r['kg'], r['cup'], None, r['url'], _o['checked'])
+_ow=json.load(open('raw/openfarm-catwet.json'))
+for r in _ow['records']:
+    add('Open Farm', r['name'], 'wet', r['kg'], None, r['can'], r['url'], _ow['checked'])
 # drop dry formulas whose implied grams per cup is implausible (70-150 g): likely a page error
 out = [r for r in out if not (r['kind']=='dry' and r['kcal_kg'] and not 70 <= 1000*r['kcal_cup']/r['kcal_kg'] <= 150)]
 for r in out:
