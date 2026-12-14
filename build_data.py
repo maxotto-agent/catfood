@@ -51,6 +51,10 @@ for r in _w['records']:
     if re.search(r'pouch', r['name'], re.I): n+=' (pouch)'
     elif re.search(r'\bcan\b|canned', r['name'], re.I): n+=' (can)'
     add('Weruva', n, 'wet', r['kcal_kg'], None, r['kcal_can'], r['url'], _w['checked'])
+_o=json.load(open('raw/openfarm-cat.json'))
+for r in _o['records']:
+    n=re.sub(r'\s*(Dry )?(Cat Food|Cat Kibble)\b','',r['name']).strip()
+    add('Open Farm', n, 'dry', r['kg'], r['cup'], None, r['url'], _o['checked'])
 # drop dry formulas whose implied grams per cup is implausible (70-150 g): likely a page error
 out = [r for r in out if not (r['kind']=='dry' and r['kcal_kg'] and not 70 <= 1000*r['kcal_cup']/r['kcal_kg'] <= 150)]
 for r in out:
